@@ -24,6 +24,7 @@ test('capture key states', async ({ page }, testInfo) => {
   };
 
   await mockApi(page, {
+    delayMs: 1200, // realistic latency so the loading state is captured
     chat: (req) =>
       req.question === 'simulate server error'
         ? { status: 500, body: { detail: 'Internal server error' } }
