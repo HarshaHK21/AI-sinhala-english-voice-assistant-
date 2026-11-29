@@ -1,0 +1,80 @@
+@import 'tailwindcss';
+
+/* Design tokens: "Sri Lankan heritage" palette (see MASTER_PROMPT section 5). */
+@theme {
+  --color-bg: #f7f4ee;
+  --color-sidebar: #f1ece3;
+  --color-panel: #fbf9f5;
+  --color-card: #ffffff;
+  --color-line: #e4ddd1; /* decorative borders only (1.35:1) */
+  --color-line-strong: #857c6f; /* interactive control outlines (>= 3:1) */
+  --color-ink: #1c1917;
+  --color-muted: #5c554c;
+  --color-primary: #1f5f4f;
+  --color-primary-hover: #194d40;
+  --color-primary-tint: #e8f0ed;
+
+  --color-supported: #1a6b45;
+  --color-supported-bg: #e5f2ea;
+  --color-nei: #7a5200;
+  --color-nei-bg: #fbf0d9;
+  --color-refuted: #9e2f28;
+  --color-refuted-bg: #f8e4e2;
+  --color-abstain-line: #b07a1a;
+
+  --font-sans: 'Inter', 'Noto Sans Sinhala', sans-serif;
+  --font-display: 'Space Grotesk', 'Noto Sans Sinhala', sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Sinhala vowel signs extend above and below the base line. */
+  :lang(si) {
+    line-height: 1.75;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  dialog::backdrop {
+    background: rgb(28 25 23 / 0.45);
+  }
+}
+
+@layer utilities {
+  /* Wrap long Sinhala compounds / URLs without overflowing; never splits a grapheme cluster. */
+  .text-wrap-safe {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
