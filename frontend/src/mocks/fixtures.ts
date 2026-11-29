@@ -14,12 +14,10 @@ export const SAMPLE_PREFIX_SI = 'නියැදි දත්ත · ';
 /* Example questions (shown in the empty state)                        */
 /* ------------------------------------------------------------------ */
 
-export const Q_SIGIRIYA_EN = 'Tell me about Sigiriya';
-/** Mock case (b). */
-export const Q_SIGIRIYA_SI = 'සීගිරිය ගැන මට කියන්න පුළුවන්ද?';
-/** Mock case (c). Contains ZWJ in ක්‍රි.පූ. */
-export const Q_ANURADHAPURA_SI = 'ක්‍රි.පූ. 300 දී අනුරාධපුරයේ ජනගහනය කීයද?';
-export const Q_ABSTAIN_EN = 'What was the population of Anuradhapura in 300 BCE?';
+// (b) = Q_SIGIRIYA_SI, (c) = Q_ANURADHAPURA_SI
+import { Q_SIGIRIYA_EN, Q_SIGIRIYA_SI } from '../lib/examples';
+export { Q_ABSTAIN_EN, Q_ANURADHAPURA_SI, Q_SIGIRIYA_EN, Q_SIGIRIYA_SI } from '../lib/examples';
+
 /** Mock case (e): the first attempt returns HTTP 500, a retry succeeds. */
 export const Q_SERVER_ERROR = 'simulate server error';
 
