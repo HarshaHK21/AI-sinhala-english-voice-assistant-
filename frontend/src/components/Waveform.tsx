@@ -23,11 +23,27 @@ export function Waveform({ analyser, active }: Props) {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const { width, height } = canvas.getBoundingClientRect();
-    canvas.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = Math.max(1, Math.round(height * dpr));
-    ctx.scale(dpr, dpr);
+    let width = 0;
+    let height = 0;
+    /**
+     * Re-measure every frame: the canvas may have zero size when the effect first runs
+     * (e.g. before the <dialog> is shown) or change size on rotation/resize.
+     * Returns false while there is nothing to draw on.
+     */
+    const fit = (): boolean => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return false;
+      if (w !== width || h !== height) {
+        const dpr = window.devicePixelRatio || 1;
+        width = w;
+        height = h;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      return true;
+    };
 
     const data = new Uint8Array(analyser?.fftSize ?? 256);
     const history: number[] = Array.from({ length: BARS }, () => 0);
@@ -44,9 +60,10 @@ export function Waveform({ analyser, active }: Props) {
     };
 
     const drawBars = () => {
+      if (!fit()) return;
       ctx.clearRect(0, 0, width, height);
-      const gap = 4;
-      const barW = (width - gap * (BARS - 1)) / BARS;
+      const gap = Math.min(4, width / BARS / 3);
+      const barW = Math.max(1, (width - gap * (BARS - 1)) / BARS);
       history.forEach((v, i) => {
         const h = Math.max(4, v * height);
         ctx.fillStyle = active ? COLOR : IDLE;
@@ -58,6 +75,7 @@ export function Waveform({ analyser, active }: Props) {
     };
 
     const drawMeter = (v: number) => {
+      if (!fit()) return;
       ctx.clearRect(0, 0, width, height);
       const h = 10;
       const y = (height - h) / 2;
