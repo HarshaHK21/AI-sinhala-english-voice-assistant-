@@ -185,10 +185,12 @@ Start MSW before rendering, and only when mocks are enabled:
 async function enableMocking() {
   if (import.meta.env.VITE_USE_MOCKS !== 'true') return;
   const { worker } = await import('./mocks/browser');
-  await worker.start({ onUnhandledRequest: 'bypass' });
+  await worker.start({ onUnhandledFrame: 'bypass' });
 }
 enableMocking().then(() => createRoot(root).render(<App />));
 ```
+In MSW 3 the v2 option `onUnhandledRequest` was renamed to `onUnhandledFrame`. This was
+confirmed from the 3.0.8 type definitions.
 The dynamic import keeps MSW out of the production bundle.
 
 **Handlers**
