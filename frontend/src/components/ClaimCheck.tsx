@@ -24,7 +24,7 @@ export function ClaimCheck({ claims, sources }: Props) {
           onClick={() => setOpen((o) => !o)}
           className="flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-xl px-3 text-start"
         >
-          <span className="font-sans text-sm font-semibold">Claim check</span>
+          <span className="font-sans text-sm font-semibold whitespace-nowrap">Claim check</span>
           <span className="text-sm text-muted" data-testid="claim-summary">
             {claimSummary(claims)}
           </span>
