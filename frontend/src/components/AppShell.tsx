@@ -12,6 +12,7 @@ import { IconWifiOff } from './icons';
 import { MessageList } from './MessageList';
 import { Sidebar } from './Sidebar';
 import { StatusAnnouncer } from './StatusAnnouncer';
+import { VoiceModeOverlay } from './VoiceModeOverlay';
 
 export function AppShell() {
   const { activeChat } = useChat();
@@ -22,7 +23,7 @@ export function AppShell() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [evidenceOpen, setEvidenceOpen] = useState(true);
-  const [, setVoiceOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [evidence, setEvidence] = useState<EvidenceTarget | null>(null);
 
   const showEvidence = useCallback(
@@ -55,6 +56,11 @@ export function AppShell() {
 
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
+  const closeVoice = useCallback(() => setVoiceOpen(false), []);
+  const typeInstead = useCallback(() => {
+    setVoiceOpen(false);
+    requestAnimationFrame(() => document.getElementById('composer-input')?.focus());
+  }, []);
 
   return (
     <UiContext.Provider value={ui}>
@@ -145,6 +151,12 @@ export function AppShell() {
         </>
       )}
 
+      <VoiceModeOverlay
+        open={voiceOpen}
+        onClose={closeVoice}
+        fullscreen={isMobile}
+        onTypeInstead={typeInstead}
+      />
       <StatusAnnouncer />
     </UiContext.Provider>
   );
