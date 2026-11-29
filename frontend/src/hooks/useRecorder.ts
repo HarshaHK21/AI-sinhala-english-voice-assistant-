@@ -76,7 +76,11 @@ export function useRecorder() {
       stream.current = media;
 
       const mimeType = pickMimeType();
-      const rec = new MediaRecorder(media, mimeType ? { mimeType } : undefined);
+      const rec = new MediaRecorder(media, {
+        ...(mimeType ? { mimeType } : {}),
+        // 32 kbps Opus is plenty for speech recognition and keeps uploads small.
+        audioBitsPerSecond: 32_000,
+      });
       chunks.current = [];
       rec.addEventListener('dataavailable', (e) => {
         if (e.data.size > 0) chunks.current.push(e.data);

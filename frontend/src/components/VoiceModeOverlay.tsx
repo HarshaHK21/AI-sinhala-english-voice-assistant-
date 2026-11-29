@@ -4,6 +4,7 @@ import { useChat } from '../hooks/useChat';
 import { useRecorder, type RecorderStatus } from '../hooks/useRecorder';
 import type { Lang } from '../types/api';
 import { Dialog } from './Dialog';
+import { ErrorBoundary } from './ErrorBoundary';
 import { IconAlert, IconCheck, IconMic, IconRefresh, IconSend, IconStop, IconX } from './icons';
 import { SegmentedControl } from './SegmentedControl';
 import { Waveform } from './Waveform';
@@ -50,9 +51,11 @@ function VoiceSession({ onClose, onTypeInstead }: Omit<Props, 'open' | 'fullscre
   const asrAbort = useRef<AbortController | null>(null);
 
   // Start listening as soon as the dialog opens (the open click is the user gesture).
+  // Deferred by a tick so React StrictMode's mount/unmount/mount in dev requests the mic once.
   useEffect(() => {
-    void start();
+    const t = window.setTimeout(() => void start(), 0);
     return () => {
+      window.clearTimeout(t);
       cancel();
       asrAbort.current?.abort();
     };
@@ -130,16 +133,10 @@ function VoiceSession({ onClose, onTypeInstead }: Omit<Props, 'open' | 'fullscre
   }
 
   const steps = settings.config === 'E4' ? STEPS : STEPS.slice(0, 3);
-  const stepIndex =
-    phase === 'recording'
-      ? 0
-      : phase === 'transcribing'
-        ? 1
-        : phase === 'review'
-          ? 2
-          : claimStep
-            ? 3
-            : 2;
+  // Steps before `done` are complete; `current` is the active step (-1 while the user reviews
+  // the transcript: nothing has been sent yet).
+  const done = { recording: 0, transcribing: 1, review: 2, sending: claimStep ? 3 : 2 }[phase];
+  const current = phase === 'review' ? -1 : done;
   const blocked = blockedMessage(recorder.status);
 
   return (
@@ -201,7 +198,7 @@ function VoiceSession({ onClose, onTypeInstead }: Omit<Props, 'open' | 'fullscre
               aria-label="Progress"
             >
               {steps.map((label, i) => {
-                const state = i < stepIndex ? 'done' : i === stepIndex ? 'current' : 'todo';
+                const state = i < done ? 'done' : i === current ? 'current' : 'todo';
                 return (
                   <li
                     key={label}
@@ -236,7 +233,9 @@ function VoiceSession({ onClose, onTypeInstead }: Omit<Props, 'open' | 'fullscre
 
             {(phase === 'recording' || phase === 'transcribing') && (
               <div className="flex w-full flex-col items-center gap-3">
-                <Waveform analyser={recorder.analyser} active={recording} />
+                <ErrorBoundary fallback={null}>
+                  <Waveform analyser={recorder.analyser} active={recording} />
+                </ErrorBoundary>
                 <p role="status" className="m-0 text-sm text-muted" data-testid="voice-status">
                   {recorder.status === 'requesting'
                     ? 'Waiting for microphone permission…'
