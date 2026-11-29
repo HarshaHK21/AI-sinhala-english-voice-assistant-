@@ -5,6 +5,8 @@ import { USE_MOCKS } from './config';
 import './index.css';
 
 async function enableMocking(): Promise<void> {
+  // Inline env check (not USE_MOCKS) so production builds drop the MSW chunk entirely.
+  if (import.meta.env.PROD && import.meta.env.VITE_USE_MOCKS !== 'true') return;
   if (!USE_MOCKS) return;
   const { worker } = await import('./mocks/browser');
   await worker.start({ onUnhandledFrame: 'bypass', quiet: true });
